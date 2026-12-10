@@ -23,6 +23,7 @@ import {
 import { saveRevisionKit } from "../services/firestore";
 
 import { extractTextFromPDF } from "../utils/pdfReader";
+import { FileJson } from "lucide-react";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -185,18 +186,19 @@ setShowBack(false);
       setPdfText(text);
     }
 
-    const summaryResult = "Firestore test summary";
-console.log("Summary done");
+    const summaryResult = await generateSummary(text);
 
-const quizResult = "Firestore test quiz";
-console.log("Quiz done");
+const quizResult = await generateQuiz(text);
 
-const cards = [
-  {
-    front: "Question",
-    back: "Answer",
-  },
-];
+const flashcardsResult = await generateFlashcards(text);
+
+const cards = flashcardsResult
+  .split("Flashcard")
+  .filter(card => card.trim() !== "")
+  .map(card => ({
+    front: card.match(/Front:(.*)/)?.[1]?.trim(),
+    back: card.match(/Back:(.*)/)?.[1]?.trim(),
+  }));
 
 console.log("Flashcards done");
 

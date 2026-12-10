@@ -58,7 +58,11 @@ function UploadCard({
       <div className="mt-8">
 
         <button
-          onClick={handleRevisionKit}
+          onClick={() => {
+  console.log("UPLOAD BUTTON CLICKED");
+  alert("Button clicked!");
+  handleRevisionKit();
+}}
           disabled={loading}
           className="w-full bg-gradient-to-r from-purple-600 via-pink-500 to-blue-600
           text-white py-5 rounded-2xl text-xl font-bold
