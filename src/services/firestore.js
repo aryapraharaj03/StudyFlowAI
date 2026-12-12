@@ -15,24 +15,27 @@ export const saveRevisionKit = async ({
 
   const user = auth.currentUser;
 
-  console.log("Current user:", user);
-
   if (!user) {
-    console.log("No user logged in");
-    return;
+    throw new Error("Please log in before saving your Revision Kit.");
   }
 
   try {
+    const safeFlashcards = (flashcards || []).filter(
+      card => card && card.front && card.back
+    );
+
     const docRef = await addDoc(collection(db, "revisionKits"), {
       uid: user.uid,
-      email: user.email,
-      summary,
-      quiz,
-      flashcards,
+      email: user.email || "",
+      summary: summary || "",
+      quiz: quiz || "",
+      flashcards: safeFlashcards,
       createdAt: serverTimestamp(),
     });
 
     console.log("Document saved with ID:", docRef.id);
+
+    return docRef.id;
   } catch (error) {
     console.error("Firestore Error:", error);
     throw error;

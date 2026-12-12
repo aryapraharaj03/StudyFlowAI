@@ -193,18 +193,36 @@ const quizResult = await generateQuiz(text);
 const flashcardsResult = await generateFlashcards(text);
 
 const cards = flashcardsResult
-  .split("Flashcard")
+  .split(/Flashcard\s*\d*/i)
   .filter(card => card.trim() !== "")
-  .map(card => ({
-    front: card.match(/Front:(.*)/)?.[1]?.trim(),
-    back: card.match(/Back:(.*)/)?.[1]?.trim(),
-  }));
+  .map(card => {
+    const front = card.match(/Front:\s*(.*)/i)?.[1]?.trim();
+    const back = card.match(/Back:\s*(.*)/i)?.[1]?.trim();
+
+    return { front, back };
+  })
+  .filter(card => card.front && card.back);
 
 console.log("Flashcards done");
 
-    // existing code...
+// Update the dashboard with generated content
+setSummary(summaryResult);
+setQuiz(quizResult);
+setFlashcards(cards);
+setCurrentCard(0);
+setShowBack(false);
 
-    console.log("Calling saveRevisionKit...");
+console.log("Calling saveRevisionKit...");
+
+await saveRevisionKit({
+  summary: summaryResult,
+  quiz: quizResult,
+  flashcards: cards,
+});
+
+console.log("Finished saveRevisionKit");
+
+toast.success("🎉 Revision Kit Ready!");
 
     await saveRevisionKit({
       summary: summaryResult,
